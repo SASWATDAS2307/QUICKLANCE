@@ -1,0 +1,92 @@
+[
+  {
+    "id": "bakery_whatsapp",
+    "text": "Hey! Need a bakery website with menu and contact form by Friday. Budget is $600. I'll send our logo and photos tomorrow.",
+    "expected_type": "Website",
+    "expected_confirmed": ["deliverable", "deadline", "budget_payment", "client_input"]
+  },
+  {
+    "id": "fitness_email",
+    "text": "Hi, we want to build a mobile app for iOS and Android. Must support offline mode. Target deadline is June 15. Final approver is Sarah Chen.",
+    "expected_type": "Mobile App",
+    "expected_confirmed": ["deliverable", "definition_of_done", "deadline", "constraints", "final_approver"]
+  },
+  {
+    "id": "negation_trap",
+    "text": "Need a Python script to export CSV reports by next Monday. No payment needed upfront. Must use Python 3.",
+    "expected_type": "Python Dev",
+    "expected_confirmed": ["deliverable", "deadline", "budget_payment", "constraints"]
+  },
+  {
+    "id": "audio_transcript",
+    "text": "Please create an audio transcription of a 45-minute podcast mp3 with speaker labels. Due within 3 days. Budget $120. I will share the audio file today.",
+    "expected_type": "Audio Transcript",
+    "expected_confirmed": ["deliverable", "deadline", "budget_payment", "client_input"]
+  },
+  {
+    "id": "cuda_kernel",
+    "text": "Looking for a CUDA kernel optimization for our PyTorch model. Must pass benchmark baseline on NVIDIA GPU. Deadline 10/15/2026. Rate is $80/hr.",
+    "expected_type": "CUDA/GPU",
+    "expected_confirmed": ["deliverable", "definition_of_done", "constraints", "deadline", "budget_payment"]
+  },
+  {
+    "id": "logo_design",
+    "text": "Design a logo and brand kit in Figma. We will provide color palette and copy. Approved by our CEO. Budget $400.",
+    "expected_type": "Logo/Design",
+    "expected_confirmed": ["deliverable", "client_input", "final_approver", "budget_payment"]
+  },
+  {
+    "id": "video_edit",
+    "text": "Need a YouTube video edit from raw footage. Must include captions. Due by Thursday. Payment $250.",
+    "expected_type": "Video/Research",
+    "expected_confirmed": ["deliverable", "definition_of_done", "constraints", "deadline", "budget_payment"]
+  },
+  {
+    "id": "vague_whatsapp",
+    "text": "Hey can you make a modern, clean website ASAP? Need it simple and professional.",
+    "expected_type": "Website",
+    "expected_confirmed": []
+  },
+  {
+    "id": "python_api",
+    "text": "Build a FastAPI backend service for user profiles. Must include unit tests. Deadline within 2 weeks. Budget is $1500. Only use stateless design.",
+    "expected_type": "Python Dev",
+    "expected_confirmed": ["deliverable", "definition_of_done", "deadline", "budget_payment", "constraints"]
+  },
+  {
+    "id": "shopify_store",
+    "text": "Create a Shopify landing page for our skincare line. Using our brand assets. Ready when responsive on mobile. Due by May 20.",
+    "expected_type": "Website",
+    "expected_confirmed": ["deliverable", "client_input", "definition_of_done", "deadline"]
+  },
+  {
+    "id": "flutter_app",
+    "text": "Develop a Flutter mobile app for booking appointments. Skip push notifications. Fixed price $2000. Final approver: Alex Rivera.",
+    "expected_type": "Mobile App",
+    "expected_confirmed": ["deliverable", "budget_payment", "final_approver"]
+  },
+  {
+    "id": "research_report",
+    "text": "Compile a research report with citations on EV battery recycling. Due before end of week. Budget 500 USD.",
+    "expected_type": "Video/Research",
+    "expected_confirmed": ["deliverable", "client_input", "deadline", "budget_payment"]
+  },
+  {
+    "id": "interview_transcript",
+    "text": "Transcribe 3 interview wav files with timestamps. Attached audio links. No rush, due by 12/01. Pay $90.",
+    "expected_type": "Audio Transcript",
+    "expected_confirmed": ["deliverable", "client_input", "deadline", "budget_payment"]
+  },
+  {
+    "id": "wireframe_mockup",
+    "text": "Create a Figma wireframe and UI/UX mockup for a SaaS dashboard. Must follow WCAG accessible guidelines. Approver is Maya.",
+    "expected_type": "Logo/Design",
+    "expected_confirmed": ["deliverable", "constraints", "final_approver"]
+  },
+  {
+    "id": "scraper_script",
+    "text": "Write a Python scraper for public job listings. Must run offline after fetch. Deadline tomorrow. Budget $300.",
+    "expected_type": "Python Dev",
+    "expected_confirmed": ["deliverable", "definition_of_done", "constraints", "deadline", "budget_payment"]
+  }
+]
