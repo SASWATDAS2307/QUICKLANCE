@@ -52,10 +52,17 @@
   <section id="workspace" class="workspace-shell">
     <div class="input-bar">
       <div class="presets">
-        <span class="presets-label">Sample requests:</span>
-        <button type="button" class="preset-btn" data-preset="bakery">Bakery WhatsApp</button>
-        <button type="button" class="preset-btn" data-preset="fitness">Fitness Email</button>
-        <button type="button" class="preset-btn" data-preset="negation">Negation / Scope Trap</button>
+        <span class="presets-label">Test Examples (10 per type):</span>
+        <select id="exampleCategorySelect" class="example-select" aria-label="Example category">
+          <option value="Website">Website (10)</option>
+          <option value="Mobile App">Mobile App (10)</option>
+          <option value="Python Dev">Python Dev (10)</option>
+          <option value="Audio Transcript">Audio Transcript (10)</option>
+          <option value="Video/Research">Video/Research (10)</option>
+          <option value="CUDA/GPU">CUDA/GPU (10)</option>
+          <option value="Logo/Design">Logo/Design (10)</option>
+        </select>
+        <div id="examplePills" class="example-pills" role="group" aria-label="10 examples for selected category"></div>
       </div>
 
       <div class="input-row">
@@ -126,6 +133,7 @@
     </main>
   </section>
 
-  <script src="app.js?v=5"></script>
+  <script src="examples.js?v=1"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

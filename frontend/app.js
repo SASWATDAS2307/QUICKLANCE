@@ -570,12 +570,56 @@ document.querySelectorAll(".type-card-cta").forEach((btn) => {
   });
 });
 
+// Analyzer page: 10 examples per project category
+const exampleCategorySelectEl = document.getElementById("exampleCategorySelect");
+const examplePillsEl = document.getElementById("examplePills");
+
+function renderExamplePills(category) {
+  if (!examplePillsEl || !window.CATEGORY_EXAMPLES) return;
+  const list = window.CATEGORY_EXAMPLES[category] || [];
+  examplePillsEl.innerHTML = "";
+  list.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "example-num-btn";
+    btn.textContent = String(idx + 1);
+    btn.title = item.title;
+    btn.addEventListener("click", () => {
+      examplePillsEl.querySelectorAll(".example-num-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      requestTextEl.value = item.text;
+      fileInputEl.value = "";
+      fileNameEl.textContent = "No file selected";
+      if (manualTypeSelectEl) {
+        manualTypeSelectEl.value = category;
+      }
+      runAnalyze();
+    });
+    examplePillsEl.appendChild(btn);
+  });
+}
+
+if (exampleCategorySelectEl) {
+  exampleCategorySelectEl.addEventListener("change", () => {
+    renderExamplePills(exampleCategorySelectEl.value);
+  });
+}
+
 // Analyzer page: hydrate query params (?type=... & ?q=...) on load
 (function hydrateAnalyzerParams() {
   if (!requestTextEl) return;
   const params = new URLSearchParams(window.location.search);
   const typeParam = params.get("type");
   const queryParam = params.get("q");
+
+  const activeCategory = typeParam && window.CATEGORY_EXAMPLES && window.CATEGORY_EXAMPLES[typeParam]
+    ? typeParam
+    : "Website";
+
+  if (exampleCategorySelectEl) {
+    exampleCategorySelectEl.value = activeCategory;
+    renderExamplePills(activeCategory);
+  }
 
   if (typeParam && manualTypeSelectEl) {
     manualTypeSelectEl.value = typeParam;

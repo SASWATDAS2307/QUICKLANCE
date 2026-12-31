@@ -770,6 +770,53 @@ body.analyzer-page .pane {
   color: var(--muted);
 }
 
+.example-select {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 159, 28, 0.38);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.example-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.example-num-btn {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid rgba(255, 159, 28, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--text);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.example-num-btn:hover {
+  border-color: var(--orange);
+  background: rgba(255, 236, 179, 0.75);
+  transform: translateY(-1px);
+}
+
+.example-num-btn.active {
+  background: linear-gradient(135deg, var(--orange) 0%, var(--amber) 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 10px -2px rgba(255, 107, 0, 0.45);
+}
+
 .preset-btn,
 .secondary-btn {
   padding: 7px 14px;
