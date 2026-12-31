@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quicklance — Scope Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body class="analyzer-page">
+  <!-- Luminous Orange / White / Yellow Ambient Backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="grid-sheen"></div>
+  </div>
+
+  <!-- Floating Glass Pill Navbar -->
+  <header class="topbar">
+    <a href="index.html" class="brand brand-link">
+      <span class="brand-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">Quicklance</span>
+      <span class="brand-tag">Analyzer</span>
+    </a>
+
+    <div class="nav-right">
+      <div class="type-badge-wrap" id="typeBadgeWrap" hidden>
+        <span class="badge" id="detectedTypeBadge"></span>
+        <select id="manualTypeSelect" aria-label="Override project type">
+          <option value="">Override type…</option>
+          <option value="Website">Website</option>
+          <option value="Mobile App">Mobile App</option>
+          <option value="Python Dev">Python Dev</option>
+          <option value="Audio Transcript">Audio Transcript</option>
+          <option value="Video/Research">Video/Research</option>
+          <option value="CUDA/GPU">CUDA/GPU</option>
+          <option value="Logo/Design">Logo/Design</option>
+        </select>
+      </div>
+      <a href="index.html" class="nav-cta">← Home</a>
+    </div>
+  </header>
+
+  <!-- Unscrollable Single-Screen Analyzer Workspace -->
+  <section id="workspace" class="workspace-shell">
+    <div class="input-bar">
+      <div class="presets">
+        <span class="presets-label">Sample requests:</span>
+        <button type="button" class="preset-btn" data-preset="bakery">Bakery WhatsApp</button>
+        <button type="button" class="preset-btn" data-preset="fitness">Fitness Email</button>
+        <button type="button" class="preset-btn" data-preset="negation">Negation / Scope Trap</button>
+      </div>
+
+      <div class="input-row">
+        <textarea
+          id="requestText"
+          rows="3"
+          placeholder="Paste client email, WhatsApp message, or project spec here..."
+        ></textarea>
+        <div class="input-controls">
+          <label class="file-label" for="fileInput">
+            Upload .txt / .pdf
+            <input type="file" id="fileInput" accept=".txt,.pdf" />
+          </label>
+          <span id="fileName" class="file-name">No file selected</span>
+          <button type="button" id="analyzeBtn" class="primary-btn">Analyze Request</button>
+        </div>
+      </div>
+      <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+    </div>
+
+    <main class="split-pane">
+      <section class="pane left-pane" aria-label="Original Request">
+        <div class="pane-header">
+          <h2>Original Request</h2>
+          <span class="hint">Click any Confirmed or Unclear item to highlight evidence</span>
+        </div>
+        <pre id="originalTextView" class="original-text">Paste a request or pick a sample above, then click Analyze Request.</pre>
+      </section>
+
+      <section class="pane right-pane" aria-label="Analysis Results">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="review" role="tab">Review</button>
+          <button type="button" class="tab-btn" data-tab="brief" role="tab">Editable Brief &amp; Checklist</button>
+          <button type="button" class="tab-btn" data-tab="questions" role="tab">Ranked Questions</button>
+        </div>
+
+        <div id="tab-review" class="tab-panel active">
+          <div id="itemsList" class="items-list">
+            <p class="empty-state">No analysis yet.</p>
+          </div>
+        </div>
+
+        <div id="tab-brief" class="tab-panel">
+          <div class="panel-actions">
+            <button type="button" id="copyBriefBtn" class="secondary-btn">Copy Brief</button>
+          </div>
+          <textarea id="briefEditor" class="brief-editor" rows="14" placeholder="Generated brief will appear here..."></textarea>
+        </div>
+
+        <div id="tab-questions" class="tab-panel">
+          <div class="panel-actions">
+            <button type="button" id="copyQuestionsBtn" class="secondary-btn">Copy Questions</button>
+          </div>
+          <div id="questionsList" class="questions-list">
+            <p class="empty-state">No questions generated yet.</p>
+          </div>
+          <div class="reply-loop-box" id="replyLoopBox" hidden>
+            <h3>Paste Client Reply</h3>
+            <p class="hint">Paste the client's follow-up reply to resolve Unclear or Missing items with verbatim quotes.</p>
+            <textarea id="replyText" rows="3" placeholder="e.g. Budget is $800, final approver is John, and I'll send the logo tomorrow."></textarea>
+            <div class="reply-actions">
+              <span id="replyStatus" class="hint"></span>
+              <button type="button" id="applyReplyBtn" class="primary-btn">Apply Client Reply</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <script src="app.js?v=5"></script>
+</body>
+</html>

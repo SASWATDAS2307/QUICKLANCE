@@ -27,29 +27,33 @@ const detectedTypeBadgeEl = document.getElementById("detectedTypeBadge");
 const manualTypeSelectEl = document.getElementById("manualTypeSelect");
 
 // Demo preset buttons
-document.querySelectorAll(".preset-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const key = btn.getAttribute("data-preset");
-    if (DEMO_PRESETS[key]) {
-      requestTextEl.value = DEMO_PRESETS[key];
-      fileInputEl.value = "";
-      fileNameEl.textContent = "No file selected";
-      manualTypeSelectEl.value = "";
-    }
+if (requestTextEl) {
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-preset");
+      if (DEMO_PRESETS[key]) {
+        requestTextEl.value = DEMO_PRESETS[key];
+        fileInputEl.value = "";
+        fileNameEl.textContent = "No file selected";
+        manualTypeSelectEl.value = "";
+      }
+    });
   });
-});
 
-// Reset manual override when user edits text or picks a new file
-requestTextEl.addEventListener("input", () => {
-  manualTypeSelectEl.value = "";
-});
+  // Reset manual override when user edits text or picks a new file
+  requestTextEl.addEventListener("input", () => {
+    manualTypeSelectEl.value = "";
+  });
+}
 
-// File picker display
-fileInputEl.addEventListener("change", () => {
-  const file = fileInputEl.files[0];
-  fileNameEl.textContent = file ? file.name : "No file selected";
-  manualTypeSelectEl.value = "";
-});
+if (fileInputEl) {
+  // File picker display
+  fileInputEl.addEventListener("change", () => {
+    const file = fileInputEl.files[0];
+    fileNameEl.textContent = file ? file.name : "No file selected";
+    manualTypeSelectEl.value = "";
+  });
+}
 
 // Tabs
 document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -62,14 +66,18 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
-// Manual type override triggers re-analyze if text exists
-manualTypeSelectEl.addEventListener("change", () => {
-  if (requestTextEl.value.trim() || fileInputEl.files[0]) {
-    runAnalyze();
-  }
-});
+if (manualTypeSelectEl) {
+  // Manual type override triggers re-analyze if text exists
+  manualTypeSelectEl.addEventListener("change", () => {
+    if (requestTextEl.value.trim() || fileInputEl.files[0]) {
+      runAnalyze();
+    }
+  });
+}
 
-analyzeBtnEl.addEventListener("click", runAnalyze);
+if (analyzeBtnEl) {
+  analyzeBtnEl.addEventListener("click", runAnalyze);
+}
 
 async function runAnalyze() {
   hideError();
@@ -389,19 +397,25 @@ function renderQuestions(questions) {
 }
 
 // One-click Copy buttons
-document.getElementById("copyBriefBtn").addEventListener("click", async () => {
-  await navigator.clipboard.writeText(briefEditorEl.value);
-  flashButton("copyBriefBtn", "Copied!");
-});
+const copyBriefBtnEl = document.getElementById("copyBriefBtn");
+if (copyBriefBtnEl) {
+  copyBriefBtnEl.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(briefEditorEl.value);
+    flashButton("copyBriefBtn", "Copied!");
+  });
+}
 
-document.getElementById("copyQuestionsBtn").addEventListener("click", async () => {
-  if (!currentData) return;
-  const text = currentData.questions
-    .map((q, i) => `${i + 1}. [P${q.priority}] ${q.question}`)
-    .join("\n");
-  await navigator.clipboard.writeText(text);
-  flashButton("copyQuestionsBtn", "Copied!");
-});
+const copyQuestionsBtnEl = document.getElementById("copyQuestionsBtn");
+if (copyQuestionsBtnEl) {
+  copyQuestionsBtnEl.addEventListener("click", async () => {
+    if (!currentData) return;
+    const text = currentData.questions
+      .map((q, i) => `${i + 1}. [P${q.priority}] ${q.question}`)
+      .join("\n");
+    await navigator.clipboard.writeText(text);
+    flashButton("copyQuestionsBtn", "Copied!");
+  });
+}
 
 function flashButton(id, label) {
   const btn = document.getElementById(id);
@@ -424,7 +438,8 @@ renderResults = function (data) {
   replyStatusEl.textContent = "";
 };
 
-applyReplyBtnEl.addEventListener("click", async () => {
+if (applyReplyBtnEl) {
+  applyReplyBtnEl.addEventListener("click", async () => {
   if (!currentData) return;
   const replyText = replyTextEl.value.trim();
   if (!replyText) {
@@ -484,11 +499,12 @@ applyReplyBtnEl.addEventListener("click", async () => {
     replyStatusEl.textContent = `Updated ${data.updated_count} item(s) from client reply.`;
   } catch (err) {
     showError(err.message || "Could not process client reply.");
-  } finally {
-    applyReplyBtnEl.disabled = false;
-    applyReplyBtnEl.textContent = "Apply Client Reply";
-  }
-});
+    } finally {
+      applyReplyBtnEl.disabled = false;
+      applyReplyBtnEl.textContent = "Apply Client Reply";
+    }
+  });
+}
 
 // Preloader / Loading Sequence -> Reveal Home Page
 (function initPreloader() {
@@ -527,48 +543,53 @@ applyReplyBtnEl.addEventListener("click", async () => {
   }
 })();
 
-// Hero quick-pill form
+// Hero quick-pill form -> navigate to dedicated analyzer page
 const heroQuickFormEl = document.getElementById("heroQuickForm");
 const heroQuickInputEl = document.getElementById("heroQuickInput");
 if (heroQuickFormEl && heroQuickInputEl) {
   heroQuickFormEl.addEventListener("submit", (e) => {
     e.preventDefault();
     const val = heroQuickInputEl.value.trim();
-    const workspaceEl = document.getElementById("workspace");
     if (val) {
-      requestTextEl.value = val;
-      fileInputEl.value = "";
-      fileNameEl.textContent = "No file selected";
-      manualTypeSelectEl.value = "";
-      if (workspaceEl) workspaceEl.scrollIntoView({ behavior: "smooth" });
-      runAnalyze();
-    } else if (workspaceEl) {
-      workspaceEl.scrollIntoView({ behavior: "smooth" });
-      requestTextEl.focus();
+      window.location.href = `analyzer.html?q=${encodeURIComponent(val)}`;
+    } else {
+      window.location.href = "analyzer.html";
     }
   });
 }
 
-// Project-type cards -> select type, scroll to workspace, focus input
+// Project-type cards -> navigate to dedicated analyzer page with pre-selected category
 document.querySelectorAll(".type-card-cta").forEach((btn) => {
   btn.addEventListener("click", () => {
     const selectedType = btn.getAttribute("data-type");
     if (selectedType) {
-      manualTypeSelectEl.value = selectedType;
-      typeBadgeWrapEl.hidden = false;
-      detectedTypeBadgeEl.textContent = `Selected: ${selectedType}`;
-    }
-    const workspaceEl = document.getElementById("workspace");
-    if (workspaceEl) {
-      workspaceEl.scrollIntoView({ behavior: "smooth" });
-    }
-    if (requestTextEl.value.trim() || fileInputEl.files[0]) {
-      runAnalyze();
+      window.location.href = `analyzer.html?type=${encodeURIComponent(selectedType)}`;
     } else {
-      requestTextEl.focus();
+      window.location.href = "analyzer.html";
     }
   });
 });
+
+// Analyzer page: hydrate query params (?type=... & ?q=...) on load
+(function hydrateAnalyzerParams() {
+  if (!requestTextEl) return;
+  const params = new URLSearchParams(window.location.search);
+  const typeParam = params.get("type");
+  const queryParam = params.get("q");
+
+  if (typeParam && manualTypeSelectEl) {
+    manualTypeSelectEl.value = typeParam;
+    if (typeBadgeWrapEl && detectedTypeBadgeEl) {
+      typeBadgeWrapEl.hidden = false;
+      detectedTypeBadgeEl.textContent = `Selected: ${typeParam}`;
+    }
+  }
+
+  if (queryParam) {
+    requestTextEl.value = queryParam;
+    runAnalyze();
+  }
+})();
 
 // Auto-change / live-reload watcher for local development
 (function initAutoReload() {
