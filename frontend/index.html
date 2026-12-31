@@ -47,7 +47,8 @@
     </div>
 
     <nav class="nav-links" aria-label="Quick navigation">
-      <a href="#engine-highlights" class="nav-link">Engine</a>
+      <a href="#product-overview" class="nav-link">Product</a>
+      <a href="#project-types" class="nav-link">Project Types</a>
       <a href="#workspace" class="nav-link">Workspace</a>
     </nav>
 
@@ -69,8 +70,8 @@
     </div>
   </header>
 
-  <!-- Editorial Glass Hero (Mordant-inspired) -->
-  <section class="hero-stage">
+  <!-- Editorial Glass Hero (Pure Product Overview) -->
+  <section id="product-overview" class="hero-stage">
     <!-- Flowing luminous light ribbons -->
     <svg class="hero-ribbons" viewBox="0 0 1200 420" fill="none" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -93,42 +94,44 @@
     </svg>
 
     <div class="hero-content">
-      <div class="hero-eyebrow">DETERMINISTIC BRIEF ENGINE · ZERO AI HALLUCINATIONS</div>
+      <div class="hero-eyebrow">STATELESS · DETERMINISTIC · ZERO AI HALLUCINATIONS</div>
       <h1 class="hero-title">
-        Vague client chats,<br />
-        <em>verified by quotes,</em><br />
-        ready to ship.
+        Turn messy requests into<br />
+        <em>quote-verified</em><br />
+        project briefs.
       </h1>
       <p class="hero-lead">
-        Paste any messy email, WhatsApp message, or PDF. Quicklance separates confirmed facts from gaps with exact character-span evidence.
+        Quicklance is a zero-hallucination scoping engine for freelancers and small teams. It extracts only what your client actually wrote, flags vague or missing details, and ranks the exact follow-up questions to send.
       </p>
       <div class="hero-actions">
         <form id="heroQuickForm" class="hero-pill-input" autocomplete="off">
           <input
             type="text"
             id="heroQuickInput"
-            placeholder="Paste a quick client request or pick a preset…"
+            placeholder="Paste a client request to verify scope…"
             aria-label="Quick client request"
           />
           <button type="submit" class="hero-pill-submit" aria-label="Analyze now">→</button>
         </form>
-        <div class="hero-pills">
-          <button type="button" class="preset-btn hero-preset" data-preset="bakery">Bakery WhatsApp</button>
-          <button type="button" class="preset-btn hero-preset" data-preset="fitness">Fitness Email</button>
-          <button type="button" class="preset-btn hero-preset" data-preset="negation">Negation Trap</button>
+        <div class="product-pillars" aria-label="What Quicklance does and does not do">
+          <span class="pillar-pill pillar-yes">✓ Exact Quote Gate</span>
+          <span class="pillar-pill pillar-yes">✓ 4-Word Negation Checks</span>
+          <span class="pillar-pill pillar-yes">✓ In-Memory PDF &amp; Reply Loop</span>
+          <span class="pillar-pill pillar-no">✕ No LLM Guessing</span>
+          <span class="pillar-pill pillar-no">✕ No Database Storage</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3-Card Glass Showcase (Tessera-inspired) -->
+  <!-- 3-Card Product Engine Showcase (Tessera-inspired) -->
   <section id="engine-highlights" class="showcase-section">
     <div class="showcase-header">
       <h2 class="showcase-title">
         Engineered for <span class="mono-accent">Exact</span><br />Verification
       </h2>
       <p class="showcase-sub">
-        Every requirement is checked against your client's exact words—no invented assumptions, no unpaid rework, and 100% stateless privacy.
+        Every requirement is checked against your client's exact words—separating confirmed scope from gaps without inventing assumptions.
       </p>
     </div>
 
@@ -138,15 +141,15 @@
         <div class="card-meta">Quote Check Gate<br /><span>Exact Span Verification</span></div>
         <div class="card-metric">100<small>%</small></div>
         <p class="card-desc">Every confirmed item must pass <code>raw_text[start:end] == quote</code> before entering your brief.</p>
-        <a href="#workspace" class="card-pill-btn preset-btn" data-preset="bakery">Try Bakery Demo</a>
+        <a href="#workspace" class="card-pill-btn">Inspect Gate</a>
       </article>
 
       <article class="glass-feature-card card-amber">
         <div class="card-glow" aria-hidden="true"></div>
         <div class="card-meta">Rule Engine Coverage<br /><span>Core &amp; Domain Checklists</span></div>
         <div class="card-metric">7<small>+7</small></div>
-        <p class="card-desc">Checks 7 core scope essentials, 7 project types, 4-word negations, and vague phrasing.</p>
-        <a href="#workspace" class="card-pill-btn preset-btn" data-preset="fitness">Try Fitness Demo</a>
+        <p class="card-desc">Checks 7 core scope essentials, 7 project categories, 4-word negations, and vague phrasing.</p>
+        <a href="#project-types" class="card-pill-btn">Explore Types</a>
       </article>
 
       <article class="glass-feature-card card-yellow">
@@ -154,7 +157,77 @@
         <div class="card-meta">Client Reply Loop<br /><span>Live Gap Resolution</span></div>
         <div class="card-metric">&lt;2<small>min</small></div>
         <p class="card-desc">Click any item to highlight evidence, copy ranked questions, and paste client replies live.</p>
-        <a href="#workspace" class="card-pill-btn preset-btn" data-preset="negation">Try Scope Trap</a>
+        <a href="#workspace" class="card-pill-btn">Open Workspace</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Project Types Cards Section -->
+  <section id="project-types" class="showcase-section types-section">
+    <div class="showcase-header">
+      <h2 class="showcase-title">
+        Tailored for <span class="mono-accent">7</span><br />Project Categories
+      </h2>
+      <p class="showcase-sub">
+        Select your project category to apply specialized technical and deliverable checks directly in the analyzer.
+      </p>
+    </div>
+
+    <div class="types-grid">
+      <article class="glass-feature-card type-card card-orange">
+        <div class="card-glow" aria-hidden="true"></div>
+        <div class="card-meta">Project Type · 01<br /><span>Web &amp; Landing Pages</span></div>
+        <h3 class="type-card-heading">For Websites</h3>
+        <p class="card-desc">Verifies page count, responsive layout, CMS or forms, hosting, and content ownership.</p>
+        <button type="button" class="card-pill-btn type-card-cta" data-type="Website">Scope a Website →</button>
+      </article>
+
+      <article class="glass-feature-card type-card card-amber">
+        <div class="card-glow" aria-hidden="true"></div>
+        <div class="card-meta">Project Type · 02<br /><span>iOS &amp; Android Builds</span></div>
+        <h3 class="type-card-heading">For Mobile Apps</h3>
+        <p class="card-desc">Checks target platforms, offline support, authentication, APIs, and app store release.</p>
+        <button type="button" class="card-pill-btn type-card-cta" data-type="Mobile App">Scope Mobile App →</button>
+      </article>
+
+      <article class="glass-feature-card type-card card-yellow">
+        <div class="card-glow" aria-hidden="true"></div>
+        <div class="card-meta">Project Type · 03<br /><span>Scripts, APIs &amp; Automation</span></div>
+        <h3 class="type-card-heading">For Python Dev</h3>
+        <p class="card-desc">Confirms Python version, input/output formats, CLI or API endpoints, and error handling.</p>
+        <button type="button" class="card-pill-btn type-card-cta" data-type="Python Dev">Scope Python Build →</button>
+      </article>
+
+      <article class="glass-feature-card type-card card-amber">
+        <div class="card-glow" aria-hidden="true"></div>
+        <div class="card-meta">Project Type · 04<br /><span>Speech &amp; Media Text</span></div>
+        <h3 class="type-card-heading">For Audio Transcript</h3>
+        <p class="card-desc">Checks audio length, speaker labels, timestamps, verbatim vs. clean read, and export format.</p>
+        <button type="button" class="card-pill-btn type-card-cta" data-type="Audio Transcript">Scope Transcript →</button>
+      </article>
+
+      <article class="glass-feature-card type-card card-yellow">
+        <div class="card-glow" aria-hidden="true"></div>
+        <div class="card-meta">Project Type · 05<br /><span>Editing &amp; Deep Dives</span></div>
+        <h3 class="type-card-heading">For Video &amp; Research</h3>
+        <p class="card-desc">Verifies runtime, aspect ratio, captions, source citations, and final delivery format.</p>
+        <button type="button" class="card-pill-btn type-card-cta" data-type="Video/Research">Scope Research →</button>
+      </article>
+
+      <article class="glass-feature-card type-card card-orange">
+        <div class="card-glow" aria-hidden="true"></div>
+        <div class="card-meta">Project Type · 06<br /><span>Compute &amp; Kernels</span></div>
+        <h3 class="type-card-heading">For CUDA / GPU</h3>
+        <p class="card-desc">Checks target GPU architecture, precision, memory limits, benchmarks, and dataset size.</p>
+        <button type="button" class="card-pill-btn type-card-cta" data-type="CUDA/GPU">Scope GPU Task →</button>
+      </article>
+
+      <article class="glass-feature-card type-card card-yellow">
+        <div class="card-glow" aria-hidden="true"></div>
+        <div class="card-meta">Project Type · 07<br /><span>Brand &amp; Visual Assets</span></div>
+        <h3 class="type-card-heading">For Logo &amp; Design</h3>
+        <p class="card-desc">Confirms vector formats, color palette, revision rounds, brand guidelines, and source files.</p>
+        <button type="button" class="card-pill-btn type-card-cta" data-type="Logo/Design">Scope Design →</button>
       </article>
     </div>
   </section>
@@ -163,7 +236,7 @@
   <section id="workspace" class="workspace-shell">
     <div class="input-bar">
       <div class="presets">
-        <span class="presets-label">Demo presets:</span>
+        <span class="presets-label">Sample requests:</span>
         <button type="button" class="preset-btn" data-preset="bakery">Bakery WhatsApp</button>
         <button type="button" class="preset-btn" data-preset="fitness">Fitness Email</button>
         <button type="button" class="preset-btn" data-preset="negation">Negation / Scope Trap</button>

@@ -549,6 +549,27 @@ if (heroQuickFormEl && heroQuickInputEl) {
   });
 }
 
+// Project-type cards -> select type, scroll to workspace, focus input
+document.querySelectorAll(".type-card-cta").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const selectedType = btn.getAttribute("data-type");
+    if (selectedType) {
+      manualTypeSelectEl.value = selectedType;
+      typeBadgeWrapEl.hidden = false;
+      detectedTypeBadgeEl.textContent = `Selected: ${selectedType}`;
+    }
+    const workspaceEl = document.getElementById("workspace");
+    if (workspaceEl) {
+      workspaceEl.scrollIntoView({ behavior: "smooth" });
+    }
+    if (requestTextEl.value.trim() || fileInputEl.files[0]) {
+      runAnalyze();
+    } else {
+      requestTextEl.focus();
+    }
+  });
+});
+
 // Auto-change / live-reload watcher for local development
 (function initAutoReload() {
   const host = window.location.hostname;
