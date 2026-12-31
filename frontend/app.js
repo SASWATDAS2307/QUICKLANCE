@@ -490,6 +490,65 @@ applyReplyBtnEl.addEventListener("click", async () => {
   }
 });
 
+// Preloader / Loading Sequence -> Reveal Home Page
+(function initPreloader() {
+  const preloader = document.getElementById("preloader");
+  const bar = document.getElementById("preloaderBar");
+  const status = document.getElementById("preloaderStatus");
+  if (!preloader || !bar || !status) return;
+
+  const steps = [
+    { pct: 35, text: "Initializing Rule Engine…" },
+    { pct: 72, text: "Arming Quote Check Gate…" },
+    { pct: 100, text: "Preparing Glass Workspace…" },
+  ];
+
+  let idx = 0;
+  const stepTimer = setInterval(() => {
+    if (idx < steps.length) {
+      bar.style.width = `${steps[idx].pct}%`;
+      status.textContent = steps[idx].text;
+      idx += 1;
+    }
+  }, 260);
+
+  const finishLoading = () => {
+    setTimeout(() => {
+      clearInterval(stepTimer);
+      bar.style.width = "100%";
+      preloader.classList.add("done");
+    }, 900);
+  };
+
+  if (document.readyState === "complete") {
+    finishLoading();
+  } else {
+    window.addEventListener("load", finishLoading, { once: true });
+  }
+})();
+
+// Hero quick-pill form
+const heroQuickFormEl = document.getElementById("heroQuickForm");
+const heroQuickInputEl = document.getElementById("heroQuickInput");
+if (heroQuickFormEl && heroQuickInputEl) {
+  heroQuickFormEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = heroQuickInputEl.value.trim();
+    const workspaceEl = document.getElementById("workspace");
+    if (val) {
+      requestTextEl.value = val;
+      fileInputEl.value = "";
+      fileNameEl.textContent = "No file selected";
+      manualTypeSelectEl.value = "";
+      if (workspaceEl) workspaceEl.scrollIntoView({ behavior: "smooth" });
+      runAnalyze();
+    } else if (workspaceEl) {
+      workspaceEl.scrollIntoView({ behavior: "smooth" });
+      requestTextEl.focus();
+    }
+  });
+}
+
 // Auto-change / live-reload watcher for local development
 (function initAutoReload() {
   const host = window.location.hostname;
