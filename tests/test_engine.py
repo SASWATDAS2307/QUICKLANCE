@@ -191,3 +191,26 @@ def test_saas_mvp_definition_of_done_and_one_page():
     assert by_id["deadline"].status == "Confirmed"
     assert by_id["web_pages_sections"].status == "Confirmed"
     assert by_id["web_pages_sections"].quote == "1-page"
+
+
+def test_multi_domain_agency_scraper_query():
+    from backend.brief_builder import build_brief_and_questions
+
+    text = (
+        "We want a simple portfolio website for our agency plus a Python script that "
+        "scrapes leads from directories into a CSV every morning. Not sure about the exact budget yet, "
+        "let's keep it quick and clean."
+    )
+    dt, _, items = analyze_text(text)
+    by_id = {i.id: i for i in items}
+
+    assert by_id["deliverable"].status == "Confirmed"
+    assert by_id["definition_of_done"].status == "Confirmed"
+    assert "scrapes leads" in by_id["definition_of_done"].quote
+    assert by_id["budget_payment"].status == "Unclear"
+
+    _, questions = build_brief_and_questions(dt, items)
+    q_ids = {q.item_id for q in questions}
+    assert "definition_of_done" not in q_ids
+    budget_q = next(q for q in questions if q.item_id == "budget_payment")
+    assert "not sure about the exact budget" in budget_q.question.lower()

@@ -61,6 +61,7 @@ CORE_RULES: List[Dict[str, object]] = [
         "priority": 1,
         "patterns": [
             r"\b(?:users?\s+)?(?:must|should|needs to|has to)\s+(?:be able to|allow|enable|include|support|pass|have|run|deploy|work on)\s+[^.!?\n]{3,80}",
+            r"\b(?:that\s+)?(?:scrapes?|exports?|generates?|sends?|syncs?|automates?|uploads?|converts?)\s+[^.!?\n]{3,80}",
             r"\b(?:acceptance criteria|definition of done|success means|ready when|deployed to|hosted on|responsive on)\b[^.!?\n]{0,50}",
         ],
     },
@@ -73,6 +74,7 @@ CORE_RULES: List[Dict[str, object]] = [
             r"\b\d[\d,]*\s*(?:dollars|usd|eur|inr|rs)\b",
             r"\b(?:budget|pay|payment|rate|fixed price|hourly)\s*(?:is|of|:)?\s*(?:\$|usd|€|£|₹)?\d[\d,]*\b",
             r"\bpayment\s+(?:needed|required|on delivery|upfront|milestone)\b",
+            r"\bnot sure about (?:the )?(?:exact )?budget(?: yet)?\b",
         ],
     },
     {

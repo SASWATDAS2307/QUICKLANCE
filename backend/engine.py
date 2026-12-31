@@ -87,14 +87,21 @@ def apply_quote_check_gate(item: ExtractedItem, raw_text: str) -> ExtractedItem:
     return item
 
 
-def _contains_only_vague_words(text: str) -> bool:
+def _contains_only_vague_words(text: str, item_id: str = "") -> bool:
     lower = text.lower()
+    if "not sure" in lower or "tbd" in lower or "unsure" in lower:
+        return True
     has_vague = any(re.search(rf"\b{re.escape(vw)}\b", lower) for vw in VAGUE_WORDS)
     if not has_vague:
         return False
-    # If the matched snippet has no concrete numbers/dates/currency, treat as vague
+    # If the matched snippet has no concrete numbers/dates/currency, check if it has concrete scope
     has_concrete = bool(re.search(r"(\d+|\$|€|£|₹)", lower))
-    return not has_concrete
+    if has_concrete:
+        return False
+    # For deliverables with concrete qualifiers (e.g. "portfolio website for our agency"), allow Confirmed
+    if item_id == "deliverable" and re.search(r"\b(?:for\s+our|for\s+a|that\s+\w+|into\s+\w+|portfolio|saas|mvp|scraper|dashboard)\b", lower):
+        return False
+    return True
 
 
 def _evaluate_rule(rule: Dict[str, object], raw_text: str, default_category: str = "Core") -> ExtractedItem:
@@ -146,7 +153,7 @@ def _evaluate_rule(rule: Dict[str, object], raw_text: str, default_category: str
     start, end = best_match.start(), best_match.end()
     quote = raw_text[start:end]
 
-    if is_negated(raw_text, start):
+    if is_negated(raw_text, start) and "not sure" not in quote.lower():
         candidate = ExtractedItem(
             id=item_id,
             label=label,
@@ -158,7 +165,7 @@ def _evaluate_rule(rule: Dict[str, object], raw_text: str, default_category: str
             tailored_question=tailored_question,
             tailored_reason=tailored_reason,
         )
-    elif _contains_only_vague_words(quote):
+    elif _contains_only_vague_words(quote, item_id=item_id):
         candidate = ExtractedItem(
             id=item_id,
             label=label,

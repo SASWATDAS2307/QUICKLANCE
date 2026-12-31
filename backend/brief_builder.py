@@ -95,6 +95,12 @@ def build_brief_and_questions(
 
     all_templates = {**QUESTION_TEMPLATES, **_get_type_question_templates(detected_type)}
 
+    by_id = {i.id: i for i in items}
+    deliverable_ctx = ""
+    deliv = by_id.get("deliverable")
+    if deliv and deliv.quote:
+        deliverable_ctx = deliv.quote.strip()
+
     questions: List[ClientQuestion] = []
     for item in items:
         if item.status in ("Missing", "Unclear"):
@@ -109,9 +115,20 @@ def build_brief_and_questions(
             if item.tailored_question:
                 q_text = item.tailored_question
             if item.status == "Unclear" and item.quote:
-                reason = f"Vague phrasing detected ('{item.quote}'); needs concrete confirmation."
+                if item.id == "budget_payment":
+                    q_text = f"You mentioned '{item.quote}' — do you have a rough budget range or prefer a fixed vs. hourly estimate?"
+                elif item.id == "deadline":
+                    q_text = f"You noted '{item.quote}' for the timeline — what target delivery date are you aiming for?"
+                reason = f"Unclear phrasing detected ('{item.quote}'); needs concrete confirmation."
             elif item.tailored_reason:
                 reason = item.tailored_reason
+
+            # Ground generic core questions in the actual deliverable mentioned in the message
+            if item.id == "definition_of_done" and deliverable_ctx and item.status == "Missing":
+                q_text = f"For '{deliverable_ctx}', what specific outcomes or features must work before handoff?"
+            elif item.id == "client_input" and deliverable_ctx and item.status == "Missing":
+                q_text = f"For '{deliverable_ctx}', what content, branding, or access credentials will you share?"
+
             questions.append(
                 ClientQuestion(
                     priority=priority,

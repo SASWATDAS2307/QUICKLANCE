@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Optional
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -20,9 +21,38 @@ app.add_middleware(
 )
 
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+BACKEND_DIR = BASE_DIR / "backend"
+FRONTEND_DIR = BASE_DIR / "frontend"
+DEFAULT_PORT = int(os.getenv("PORT", "1863"))
+
+
+def _get_watch_signature() -> str:
+    """Return a lightweight signature of backend and frontend file mtimes for auto-reload."""
+    mtimes: list[str] = []
+    for folder, patterns in (
+        (BACKEND_DIR, ("*.py",)),
+        (FRONTEND_DIR, ("*.html", "*.css", "*.js")),
+    ):
+        if not folder.exists():
+            continue
+        for pattern in patterns:
+            for file_path in sorted(folder.rglob(pattern)):
+                try:
+                    mtimes.append(f"{file_path.name}:{file_path.stat().st_mtime_ns}")
+                except OSError:
+                    continue
+    return str(hash("|".join(mtimes)))
+
+
 @app.get("/api/health")
 def health_check():
     return {"status": "ok"}
+
+
+@app.get("/api/dev/version")
+def dev_version():
+    return {"version": _get_watch_signature()}
 
 
 @app.post("/api/analyze", response_model=AnalyzeResponse)
@@ -67,6 +97,18 @@ async def reply_loop(payload: ReplyLoopRequest):
     )
 
 
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        "backend.main:app",
+        host="127.0.0.1",
+        port=DEFAULT_PORT,
+        reload=True,
+        reload_dirs=[str(BACKEND_DIR), str(FRONTEND_DIR)],
+        reload_includes=["*.py", "*.html", "*.css", "*.js"],
+    )

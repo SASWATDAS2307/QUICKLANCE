@@ -15,10 +15,20 @@ Quicklance is a stateless, zero-hallucination web application that converts a si
 
 ```bash
 pip install -r requirements.txt
-uvicorn backend.main:app --reload
+python main.py
 ```
 
-Open `http://127.0.0.1:8000` in your browser.
+Or with `uvicorn` directly:
+
+```bash
+uvicorn backend.main:app --reload --port 1863
+```
+
+Open `http://127.0.0.1:1863` in your browser. Both backend (`backend/*.py`) and frontend (`frontend/*.html`, `*.css`, `*.js`) changes automatically reload the server and refresh the browser.
+
+## Documentation
+
+All project documentation is located in the [`documentation/`](documentation/README.md) folder.
 
 ## Running Tests
 

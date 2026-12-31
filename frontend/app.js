@@ -1,6 +1,6 @@
 const API_BASE = window.location.origin.startsWith("http")
   ? ""
-  : "http://127.0.0.1:8000";
+  : "http://127.0.0.1:1863";
 
 const DEMO_PRESETS = {
   bakery:
@@ -489,3 +489,31 @@ applyReplyBtnEl.addEventListener("click", async () => {
     applyReplyBtnEl.textContent = "Apply Client Reply";
   }
 });
+
+// Auto-change / live-reload watcher for local development
+(function initAutoReload() {
+  const host = window.location.hostname;
+  if (host && host !== "127.0.0.1" && host !== "localhost") {
+    return;
+  }
+
+  let knownVersion = null;
+  let serverWasDown = false;
+
+  setInterval(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/dev/version`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (knownVersion === null) {
+        knownVersion = data.version;
+      } else if (data.version !== knownVersion || serverWasDown) {
+        window.location.reload();
+      }
+      serverWasDown = false;
+    } catch {
+      // Backend is restarting during auto-reload
+      serverWasDown = true;
+    }
+  }, 1500);
+})();
