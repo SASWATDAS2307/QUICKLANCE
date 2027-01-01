@@ -2,15 +2,6 @@ const API_BASE = window.location.origin.startsWith("http")
   ? ""
   : "http://127.0.0.1:1863";
 
-const DEMO_PRESETS = {
-  bakery:
-    "Hey! I need a modern bakery website with a contact form and menu page by Friday. Budget is $600. I'll send our logo and photos tomorrow.",
-  fitness:
-    "Hi team, we want to build a mobile app for iOS and Android to track workouts. Must support offline mode. Target launch is June 15. Final approver is Sarah (CEO).",
-  negation:
-    "Need a Python script to scrape product prices into CSV by next Monday. No payment needed upfront, and skip login/auth. Must run on Python 3.",
-};
-
 let currentData = null;
 
 const requestTextEl = document.getElementById("requestText");
@@ -21,37 +12,55 @@ const errorBannerEl = document.getElementById("errorBanner");
 const originalTextViewEl = document.getElementById("originalTextView");
 const itemsListEl = document.getElementById("itemsList");
 const briefEditorEl = document.getElementById("briefEditor");
+const aiReplyEditorEl = document.getElementById("aiReplyEditor");
 const questionsListEl = document.getElementById("questionsList");
 const typeBadgeWrapEl = document.getElementById("typeBadgeWrap");
 const detectedTypeBadgeEl = document.getElementById("detectedTypeBadge");
 const manualTypeSelectEl = document.getElementById("manualTypeSelect");
 
-// Demo preset buttons
+// Reset manual override when user edits text or picks a new file
 if (requestTextEl) {
-  document.querySelectorAll(".preset-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.getAttribute("data-preset");
-      if (DEMO_PRESETS[key]) {
-        requestTextEl.value = DEMO_PRESETS[key];
-        fileInputEl.value = "";
-        fileNameEl.textContent = "No file selected";
-        manualTypeSelectEl.value = "";
-      }
-    });
-  });
-
-  // Reset manual override when user edits text or picks a new file
   requestTextEl.addEventListener("input", () => {
     manualTypeSelectEl.value = "";
   });
 }
 
 if (fileInputEl) {
-  // File picker display
+  // File picker display + immediate visual feedback & auto-analyze
   fileInputEl.addEventListener("change", () => {
     const file = fileInputEl.files[0];
-    fileNameEl.textContent = file ? file.name : "No file selected";
+    fileNameEl.textContent = file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)` : "No file selected";
     manualTypeSelectEl.value = "";
+    if (file) {
+      runAnalyze();
+    }
+  });
+}
+
+// Drag-and-drop .pdf / .txt support on input bar
+const inputBarEl = document.querySelector(".input-bar");
+if (inputBarEl && fileInputEl) {
+  ["dragenter", "dragover"].forEach((evt) => {
+    inputBarEl.addEventListener(evt, (e) => {
+      e.preventDefault();
+      inputBarEl.classList.add("drag-over");
+    });
+  });
+  ["dragleave", "drop"].forEach((evt) => {
+    inputBarEl.addEventListener(evt, (e) => {
+      e.preventDefault();
+      inputBarEl.classList.remove("drag-over");
+    });
+  });
+  inputBarEl.addEventListener("drop", (e) => {
+    const dropped = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!dropped) return;
+    const dt = new DataTransfer();
+    dt.items.add(dropped);
+    fileInputEl.files = dt.files;
+    fileNameEl.textContent = `${dropped.name} (${Math.max(1, Math.round(dropped.size / 1024))} KB)`;
+    manualTypeSelectEl.value = "";
+    runAnalyze();
   });
 }
 
@@ -79,14 +88,51 @@ if (analyzeBtnEl) {
   analyzeBtnEl.addEventListener("click", runAnalyze);
 }
 
+const analysisLoaderEl = document.getElementById("analysisLoader");
+const loaderVisualEl = document.getElementById("loaderVisual");
+const loaderStepsEl = document.getElementById("loaderSteps");
+const analysisLoaderTextEl = document.getElementById("analysisLoaderText");
+const loaderProgressBarEl = document.getElementById("loaderProgressBar");
+
+function setLoaderStage(stage, pct, message) {
+  if (loaderVisualEl) loaderVisualEl.setAttribute("data-stage", stage);
+  if (loaderProgressBarEl) loaderProgressBarEl.style.width = `${pct}%`;
+  if (analysisLoaderTextEl && message) analysisLoaderTextEl.textContent = message;
+  if (loaderStepsEl) {
+    const order = ["upload", "scan", "analyze"];
+    const activeIdx = order.indexOf(stage);
+    loaderStepsEl.querySelectorAll(".loader-step").forEach((el) => {
+      const idx = order.indexOf(el.getAttribute("data-step"));
+      el.classList.toggle("active", idx === activeIdx);
+      el.classList.toggle("done", idx < activeIdx);
+    });
+  }
+}
+
 async function runAnalyze() {
   hideError();
   analyzeBtnEl.disabled = true;
   analyzeBtnEl.textContent = "Analyzing…";
+  if (analysisLoaderEl) analysisLoaderEl.hidden = false;
+
+  const file = fileInputEl.files[0];
+  let stageTimers = [];
+
+  if (file) {
+    setLoaderStage("upload", 28, `Uploading ${file.name}…`);
+    stageTimers.push(
+      setTimeout(() => setLoaderStage("scan", 62, "Scanning document pages & extracting text…"), 320),
+      setTimeout(() => setLoaderStage("analyze", 86, "Running rule engine, Quote Gate & AI reply…"), 750)
+    );
+  } else {
+    setLoaderStage("scan", 45, "Scanning request text…");
+    stageTimers.push(
+      setTimeout(() => setLoaderStage("analyze", 84, "Analyzing scope & generating verified questions…"), 260)
+    );
+  }
 
   try {
     const formData = new FormData();
-    const file = fileInputEl.files[0];
     if (file) {
       formData.append("file", file);
     } else {
@@ -106,13 +152,16 @@ async function runAnalyze() {
       throw new Error(data.detail || "Analysis failed.");
     }
 
+    setLoaderStage("analyze", 100, "Complete!");
     currentData = data;
     renderResults(data);
   } catch (err) {
     showError(err.message || "Could not reach Quicklance API.");
   } finally {
+    stageTimers.forEach(clearTimeout);
     analyzeBtnEl.disabled = false;
     analyzeBtnEl.textContent = "Analyze Request";
+    if (analysisLoaderEl) analysisLoaderEl.hidden = true;
   }
 }
 
@@ -160,6 +209,7 @@ function renderResults(data) {
   renderOriginalText(data.original_text, null);
   renderItems(data.items);
   briefEditorEl.value = data.brief;
+  if (aiReplyEditorEl) aiReplyEditorEl.value = data.ai_reply_draft || "";
   renderQuestions(data.questions);
 }
 
@@ -178,6 +228,24 @@ function renderItems(items) {
     itemsListEl.appendChild(p);
     return;
   }
+
+  const confirmedCount = items.filter((i) => i.status.startsWith("Confirmed")).length;
+  const unclearCount = items.filter((i) => i.status === "Unclear").length;
+  const missingCount = items.filter((i) => i.status === "Missing").length;
+
+  const summaryStrip = document.createElement("div");
+  summaryStrip.className = "review-summary-strip";
+  [
+    { cls: "status-confirmed", text: `Confirmed: ${confirmedCount}` },
+    { cls: "status-unclear", text: `Unclear: ${unclearCount}` },
+    { cls: "status-missing", text: `Missing: ${missingCount}` },
+  ].forEach((entry) => {
+    const chip = document.createElement("span");
+    chip.className = `summary-chip ${entry.cls}`;
+    chip.textContent = entry.text;
+    summaryStrip.appendChild(chip);
+  });
+  itemsListEl.appendChild(summaryStrip);
 
   items.forEach((item, idx) => {
     const card = document.createElement("div");
@@ -405,6 +473,15 @@ if (copyBriefBtnEl) {
   });
 }
 
+const copyAiReplyBtnEl = document.getElementById("copyAiReplyBtn");
+if (copyAiReplyBtnEl) {
+  copyAiReplyBtnEl.addEventListener("click", async () => {
+    if (!aiReplyEditorEl) return;
+    await navigator.clipboard.writeText(aiReplyEditorEl.value);
+    flashButton("copyAiReplyBtn", "Copied!");
+  });
+}
+
 const copyQuestionsBtnEl = document.getElementById("copyQuestionsBtn");
 if (copyQuestionsBtnEl) {
   copyQuestionsBtnEl.addEventListener("click", async () => {
@@ -493,6 +570,7 @@ if (applyReplyBtnEl) {
     renderOriginalText(currentData.original_text, null);
     renderItems(currentData.items);
     briefEditorEl.value = currentData.brief;
+    if (aiReplyEditorEl && data.ai_reply_draft) aiReplyEditorEl.value = data.ai_reply_draft;
     renderQuestions(currentData.questions);
 
     replyTextEl.value = "";
@@ -590,6 +668,123 @@ document.querySelectorAll(".type-card-cta").forEach((btn) => {
     runAnalyze();
   }
 })();
+
+// Theme Toggle (Moon / Sun) with Circular Wipe-Out Animation
+(function initThemeToggle() {
+  const root = document.documentElement;
+  const saved = localStorage.getItem("quicklance-theme");
+  if (saved === "dark") {
+    root.setAttribute("data-theme", "dark");
+  }
+
+  const toggleBtn = document.getElementById("themeToggleBtn");
+  if (!toggleBtn) return;
+
+  toggleBtn.addEventListener("click", () => {
+    const isDark = root.getAttribute("data-theme") === "dark";
+    const nextTheme = isDark ? "light" : "dark";
+    const rect = toggleBtn.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const applyTheme = () => {
+      if (nextTheme === "dark") {
+        root.setAttribute("data-theme", "dark");
+      } else {
+        root.removeAttribute("data-theme");
+      }
+      localStorage.setItem("quicklance-theme", nextTheme);
+    };
+
+    if (typeof document.startViewTransition === "function") {
+      const transition = document.startViewTransition(applyTheme);
+      transition.ready.then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${maxRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 620,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          }
+        );
+      });
+    } else {
+      const wipe = document.createElement("div");
+      wipe.className = "theme-wipe-circle";
+      document.body.appendChild(wipe);
+      applyTheme();
+      wipe.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${maxRadius}px at ${x}px ${y}px)`,
+          ],
+          opacity: [0.9, 0],
+        },
+        { duration: 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      ).onfinish = () => wipe.remove();
+    }
+  });
+})();
+
+// Scroll-Triggered Stage Animations (different per stage, cohesive inside each box)
+(function initScrollReveals() {
+  const stages = document.querySelectorAll("[data-reveal]");
+  if (!stages.length) return;
+
+  // Reveal hero immediately so above-the-fold content is always visible
+  const hero = document.querySelector('[data-reveal="hero"]');
+  if (hero) hero.classList.add("is-visible");
+
+  if (!("IntersectionObserver" in window)) {
+    stages.forEach((s) => s.classList.add("is-visible"));
+    return;
+  }
+
+  document.documentElement.classList.add("reveal-ready");
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.04, rootMargin: "0px 0px -20px 0px" }
+  );
+
+  stages.forEach((stage) => {
+    const rect = stage.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.95) {
+      stage.classList.add("is-visible");
+    } else {
+      observer.observe(stage);
+    }
+  });
+})();
+
+// Protect brand logos from right-click save, drag, or copy
+document.addEventListener("contextmenu", (e) => {
+  if (e.target.closest(".brand, .brand-link, .preloader-card")) {
+    e.preventDefault();
+  }
+});
+document.addEventListener("dragstart", (e) => {
+  if (e.target.closest(".brand, .brand-link, .preloader-card")) {
+    e.preventDefault();
+  }
+});
 
 // Auto-change / live-reload watcher for local development
 (function initAutoReload() {

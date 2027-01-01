@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <!-- Preloader / Loading Sequence -->
@@ -35,27 +35,34 @@
 
   <!-- Floating Glass Pill Navbar (Mordant-inspired) -->
   <header class="topbar">
-    <div class="brand">
-      <span class="brand-logo" aria-hidden="true">
-        <img src="assets/quicklance_favicon.svg" alt="" />
-      </span>
-      <img src="assets/quicklance_wordmark.svg" alt="Quicklance" class="brand-wordmark" />
+    <a href="index.html" class="brand brand-link">
+      <img src="assets/quicklance_wordmark.svg" alt="Quicklance" class="brand-wordmark" draggable="false" />
       <span class="brand-tag">Team Solenoid</span>
-    </div>
+    </a>
 
     <nav class="nav-links" aria-label="Quick navigation">
       <a href="#product-overview" class="nav-link">Product</a>
       <a href="#engine-highlights" class="nav-link">Engine</a>
       <a href="#project-types" class="nav-link">Project Types</a>
+      <a href="documentation.html" class="nav-link">Documentation</a>
     </nav>
 
     <div class="nav-right">
+      <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle Dark / Light Theme">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
       <a href="analyzer.html" class="nav-cta">Open Analyzer</a>
     </div>
   </header>
 
   <!-- Editorial Glass Hero (Pure Product Overview) -->
-  <section id="product-overview" class="hero-stage">
+  <section id="product-overview" class="hero-stage" data-reveal="hero">
     <!-- Flowing luminous light ribbons -->
     <svg class="hero-ribbons" viewBox="0 0 1200 420" fill="none" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -78,7 +85,7 @@
     </svg>
 
     <div class="hero-content">
-      <div class="hero-eyebrow">STATELESS · DETERMINISTIC · ZERO AI HALLUCINATIONS</div>
+      <div class="hero-eyebrow">STATELESS · QUOTE-VERIFIED · ZERO AI HALLUCINATIONS</div>
       <h1 class="hero-title">
         Turn messy requests into<br />
         <em>quote-verified</em><br />
@@ -109,7 +116,7 @@
   </section>
 
   <!-- 3-Card Product Engine Showcase (Tessera-inspired) -->
-  <section id="engine-highlights" class="showcase-section">
+  <section id="engine-highlights" class="showcase-section" data-reveal="engine">
     <div class="showcase-header">
       <h2 class="showcase-title">
         Engineered for <span class="mono-accent">Exact</span><br />Verification
@@ -159,7 +166,7 @@
   </section>
 
   <!-- Project Types Cards Section -->
-  <section id="project-types" class="showcase-section types-section">
+  <section id="project-types" class="showcase-section types-section" data-reveal="types">
     <div class="showcase-header">
       <h2 class="showcase-title">
         Tailored for <span class="mono-accent">7</span><br />Project Categories
@@ -229,13 +236,10 @@
   </section>
 
   <!-- Glassmorphic Footer -->
-  <footer class="site-footer">
+  <footer class="site-footer" data-reveal="footer">
     <div class="footer-inner">
       <div class="footer-brand">
         <div class="brand">
-          <span class="brand-logo" aria-hidden="true">
-            <img src="assets/quicklance_favicon.svg" alt="" />
-          </span>
           <img src="assets/quicklance_wordmark.svg" alt="Quicklance" class="brand-wordmark" />
           <span class="brand-tag">Team Solenoid</span>
         </div>
@@ -250,6 +254,7 @@
           <a href="#product-overview">Product</a>
           <a href="#engine-highlights">Verification</a>
           <a href="#project-types">Project Types</a>
+          <a href="documentation.html">Documentation</a>
           <a href="analyzer.html">Analyzer</a>
         </div>
         <div class="footer-col">
@@ -265,6 +270,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

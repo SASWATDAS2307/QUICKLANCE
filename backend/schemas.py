@@ -28,6 +28,7 @@ class AnalyzeResponse(BaseModel):
     items: List[ExtractedItem] = Field(default_factory=list)
     brief: str
     questions: List[ClientQuestion] = Field(default_factory=list)
+    ai_reply_draft: str = ""
 
 
 class ReplyLoopRequest(BaseModel):
@@ -43,3 +44,4 @@ class ReplyLoopResponse(BaseModel):
     brief: str
     questions: List[ClientQuestion]
     updated_count: int
+    ai_reply_draft: str = ""

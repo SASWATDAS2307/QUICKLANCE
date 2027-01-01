@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body class="analyzer-page">
   <!-- Luminous Orange / White / Yellow Ambient Backdrop -->
@@ -22,9 +22,6 @@
   <!-- Floating Glass Pill Navbar -->
   <header class="topbar">
     <a href="index.html" class="brand brand-link">
-      <span class="brand-logo" aria-hidden="true">
-        <img src="assets/quicklance_favicon.svg" alt="" />
-      </span>
       <img src="assets/quicklance_wordmark.svg" alt="Quicklance" class="brand-wordmark" />
       <span class="brand-tag">Analyzer</span>
     </a>
@@ -43,6 +40,15 @@
           <option value="Logo/Design">Logo/Design</option>
         </select>
       </div>
+      <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle Dark / Light Theme">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
       <a href="index.html" class="nav-cta">← Home</a>
     </div>
   </header>
@@ -69,12 +75,52 @@
     </div>
 
     <main class="split-pane">
+      <!-- Multi-Stage Loading Overlay (Upload -> Scan -> Analyze) -->
+      <div id="analysisLoader" class="analysis-loader" role="status" aria-live="polite" hidden>
+        <div class="analysis-loader-card">
+          <div class="loader-visual" id="loaderVisual" data-stage="analyze">
+            <!-- Stage 1: Upload -->
+            <div class="loader-stage-icon stage-upload">
+              <div class="upload-ring"></div>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <!-- Stage 2: Document Scan -->
+            <div class="loader-stage-icon stage-scan">
+              <div class="doc-scan-box">
+                <span class="doc-line"></span>
+                <span class="doc-line short"></span>
+                <span class="doc-line"></span>
+                <span class="scan-laser"></span>
+              </div>
+            </div>
+            <!-- Stage 3: Circular Analysis -->
+            <div class="loader-stage-icon stage-analyze">
+              <div class="circular-spinner" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="loader-steps" id="loaderSteps">
+            <span class="loader-step" data-step="upload">1. Upload</span>
+            <span class="loader-step" data-step="scan">2. Scan</span>
+            <span class="loader-step" data-step="analyze">3. Analyze</span>
+          </div>
+          <p id="analysisLoaderText" class="analysis-loader-text">Analyzing request &amp; generating verified questions…</p>
+          <div class="loader-progress-track">
+            <div id="loaderProgressBar" class="loader-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+
       <section class="pane left-pane" aria-label="Original Request">
         <div class="pane-header">
           <h2>Original Request</h2>
           <span class="hint">Click any Confirmed or Unclear item to highlight evidence</span>
         </div>
-        <pre id="originalTextView" class="original-text">Paste a request or pick a sample above, then click Analyze Request.</pre>
+        <pre id="originalTextView" class="original-text">Paste a client request or upload a .txt / .pdf file above, then click Analyze Request.</pre>
       </section>
 
       <section class="pane right-pane" aria-label="Analysis Results">
@@ -82,6 +128,7 @@
           <button type="button" class="tab-btn active" data-tab="review" role="tab">Review</button>
           <button type="button" class="tab-btn" data-tab="brief" role="tab">Editable Brief &amp; Checklist</button>
           <button type="button" class="tab-btn" data-tab="questions" role="tab">Ranked Questions</button>
+          <button type="button" class="tab-btn" data-tab="ai-reply" role="tab">Questions</button>
         </div>
 
         <div id="tab-review" class="tab-panel active">
@@ -114,10 +161,16 @@
             </div>
           </div>
         </div>
+        <div id="tab-ai-reply" class="tab-panel">
+          <div class="panel-actions">
+            <button type="button" id="copyAiReplyBtn" class="secondary-btn">Copy Reply</button>
+          </div>
+          <textarea id="aiReplyEditor" class="brief-editor" rows="14" placeholder="AI-generated client reply draft will appear here..."></textarea>
+        </div>
       </section>
     </main>
   </section>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

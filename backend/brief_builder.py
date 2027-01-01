@@ -1,5 +1,6 @@
 from typing import Dict, List, Tuple
 
+from backend.ai_fallback import generate_questions_with_ai
 from backend.rules_data import PROJECT_TYPES
 from backend.schemas import ClientQuestion, ExtractedItem
 
@@ -59,6 +60,7 @@ def _get_type_question_templates(detected_type: str) -> Dict[str, Tuple[int, str
 def build_brief_and_questions(
     detected_type: str,
     items: List[ExtractedItem],
+    raw_text: str = "",
 ) -> Tuple[str, List[ClientQuestion]]:
     """Build a quote-verified draft brief grouped into Core & Type-Specific sections, plus ranked questions."""
     core_items = [i for i in items if i.category == "Core"]
@@ -139,4 +141,6 @@ def build_brief_and_questions(
             )
 
     questions.sort(key=lambda q: q.priority)
+    if raw_text:
+        questions = generate_questions_with_ai(raw_text, detected_type, items, questions)
     return "\n".join(lines), questions

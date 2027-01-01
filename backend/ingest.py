@@ -4,8 +4,8 @@ from fastapi import HTTPException, UploadFile
 from pypdf import PdfReader
 
 MAX_TEXT_BYTES = 50 * 1024  # 50 KB
-MAX_FILE_BYTES = 2 * 1024 * 1024  # 2 MB
-MIN_PDF_TEXT_CHARS = 20
+MAX_FILE_BYTES = 10 * 1024 * 1024  # 10 MB
+MIN_PDF_TEXT_CHARS = 10
 
 
 async def extract_input_text(
@@ -47,10 +47,15 @@ async def extract_input_text(
             ) from exc
 
         if reader.is_encrypted:
-            raise HTTPException(
-                status_code=400,
-                detail="Encrypted PDFs are not supported. Please upload an unlocked PDF or paste the text.",
-            )
+            try:
+                decrypt_result = reader.decrypt("")
+                if decrypt_result == 0:
+                    raise ValueError("Password required")
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Password-protected PDFs are not supported. Please upload an unlocked PDF or paste the text.",
+                ) from exc
 
         pages_text = []
         for page in reader.pages:

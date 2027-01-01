@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quicklance — Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="assets/quicklance_favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=13" />
+</head>
+<body>
+  <!-- Luminous Ambient Backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="grid-sheen"></div>
+  </div>
+
+  <!-- Floating Glass Pill Navbar -->
+  <header class="topbar">
+    <a href="index.html" class="brand brand-link">
+      <img src="assets/quicklance_wordmark.svg" alt="Quicklance" class="brand-wordmark" draggable="false" />
+      <span class="brand-tag">Team Solenoid</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Quick navigation">
+      <a href="index.html#product-overview" class="nav-link">Product</a>
+      <a href="index.html#engine-highlights" class="nav-link">Engine</a>
+      <a href="index.html#project-types" class="nav-link">Project Types</a>
+      <a href="documentation.html" class="nav-link">Documentation</a>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle Dark / Light Theme">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+      <a href="analyzer.html" class="nav-cta">Open Analyzer</a>
+    </div>
+  </header>
+
+  <!-- Plain-Text Detailed Documentation (No Box) -->
+  <main id="documentation" class="docs-plain-section" data-reveal="docs">
+    <h1 class="docs-heading">Quicklance Documentation</h1>
+    <p class="docs-intro">
+      Quicklance is a stateless, zero-hallucination project scoping application built by Team Solenoid (Sri Saswat Das &amp; Subham Moharana). It converts a single unstructured client request—such as a WhatsApp message, email, or PDF brief—into a quote-verified project scope, deliverables checklist, priority-ranked follow-up questions, and a copy-ready client reply.
+    </p>
+
+    <div class="docs-columns">
+      <div class="docs-block">
+        <h3>1. Deterministic Rule Engine &amp; Quote Check Gate</h3>
+        <p>
+          Every request first passes through a deterministic Python rule engine. Instead of guessing missing details, Quicklance evaluates 7 core scope essentials (Deliverable, Deadline, Client Input, Definition of Done, Budget / Payment, Constraints, and Final Approver) alongside domain-specific technical checks for 7 project categories: Website, Mobile App, Python Dev, Audio Transcript, Video/Research, CUDA/GPU, and Logo/Design.
+        </p>
+        <p>
+          No item can be marked <strong>Confirmed</strong> unless it passes the programmatic Quote Check Gate (<code>raw_text[start:end] == quote</code>). A 4-word negation lookbehind detects exclusions such as "no payment needed" or "skip login" and labels them <strong>Confirmed (Excluded)</strong>. Vague words like "ASAP", "modern", or "soon" are flagged as <strong>Unclear</strong>, and unmentioned items remain <strong>Missing</strong>.
+        </p>
+
+        <h3>2. Rule-Based + Groq LLM Integration</h3>
+        <p>
+          When a Groq API key is configured in <code>.env</code>, both the user's raw input and the rule-based extraction output are passed to the LLM. The model only inspects unresolved gaps (still enforced by the Quote Check Gate) and drafts a polite, copy-ready client reply inside the <strong>Questions</strong> tab without inventing dates, budgets, or features.
+        </p>
+      </div>
+
+      <div class="docs-block">
+        <h3>3. Input Ingestion, Limits &amp; Privacy</h3>
+        <p>
+          Quicklance accepts pasted text (up to 50 KB), plain <code>.txt</code> files, and unlocked text-based <code>.pdf</code> files (up to 10 MB) via click-to-upload or drag-and-drop. PDFs are parsed strictly in memory using <code>pypdf</code> and <code>io.BytesIO</code>—uploaded files are never written to disk, and no database stores client messages. Image-only scanned PDFs and password-locked PDFs are rejected with clear guidance.
+        </p>
+
+        <h3>4. Click-to-Highlight &amp; Client Reply Loop</h3>
+        <p>
+          In the Analyzer workspace, clicking any Confirmed or Unclear card highlights its exact <code>[start, end]</code> character span inside the Original Request pane using XSS-safe DOM rendering. Once you copy and send the ranked questions to your client, you can paste their follow-up reply into the <strong>Client Reply Loop</strong> to resolve Unclear or Missing fields live with new verbatim quotes.
+        </p>
+
+        <h3>5. API Endpoints &amp; Deployment</h3>
+        <p>
+          The FastAPI backend exposes <code>GET /api/health</code>, <code>POST /api/analyze</code>, and <code>POST /api/reply-loop</code>, with an in-memory TTL response cache and per-IP rate limiting. Run locally with <code>python main.py</code> on port <code>1863</code> (with automatic frontend and backend reload) or deploy directly to Vercel using <code>api/index.py</code> and <code>vercel.json</code>.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Glassmorphic Footer -->
+  <footer class="site-footer" data-reveal="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="assets/quicklance_wordmark.svg" alt="Quicklance" class="brand-wordmark" />
+          <span class="brand-tag">Team Solenoid</span>
+        </div>
+        <p class="footer-tagline">
+          Quote-verified, zero-hallucination project briefs built by Sri Saswat Das &amp; Subham Moharana.
+        </p>
+      </div>
+
+      <div class="footer-links-group">
+        <div class="footer-col">
+          <h4>Navigate</h4>
+          <a href="index.html#product-overview">Product</a>
+          <a href="index.html#engine-highlights">Verification</a>
+          <a href="index.html#project-types">Project Types</a>
+          <a href="documentation.html">Documentation</a>
+          <a href="analyzer.html">Analyzer</a>
+        </div>
+        <div class="footer-col">
+          <h4>Repository</h4>
+          <a href="https://github.com/SASWATDAS2307/QUICKLANCE" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+          <span class="footer-pill">Stateless · Port 1863</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2027 Quicklance · Team Solenoid</span>
+      <span>Deterministic Rule Engine · Quote Check Gate</span>
+    </div>
+  </footer>
+
+  <script src="app.js?v=13"></script>
+</body>
+</html>

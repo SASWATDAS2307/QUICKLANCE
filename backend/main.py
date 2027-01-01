@@ -9,7 +9,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from backend.ai_fallback import is_ai_enabled
+from backend.ai_fallback import generate_client_reply_with_ai, is_ai_enabled
 from backend.brief_builder import build_brief_and_questions
 from backend.engine import analyze_text, merge_reply_into_items
 from backend.ingest import MAX_TEXT_BYTES, extract_input_text
@@ -29,6 +29,25 @@ app.add_middleware(
 BASE_DIR = Path(__file__).resolve().parent.parent
 BACKEND_DIR = BASE_DIR / "backend"
 FRONTEND_DIR = BASE_DIR / "frontend"
+
+
+def _load_dotenv() -> None:
+    """Load key=value pairs from .env if present (without overriding existing env vars)."""
+    env_path = BASE_DIR / ".env"
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and val and key not in os.environ:
+            os.environ[key] = val
+
+
+_load_dotenv()
 DEFAULT_PORT = int(os.getenv("PORT", "1863"))
 
 # Lightweight in-memory TTL cache & per-IP rate limiter for scalability
@@ -113,7 +132,8 @@ async def analyze_request(
             return cached[1]
 
     detected_type, needs_manual, items = analyze_text(raw_text, manual_type=manual_type)
-    brief, questions = build_brief_and_questions(detected_type, items)
+    brief, questions = build_brief_and_questions(detected_type, items, raw_text=raw_text)
+    ai_reply_draft = generate_client_reply_with_ai(raw_text, detected_type, items, questions)
 
     response = AnalyzeResponse(
         original_text=raw_text,
@@ -122,6 +142,7 @@ async def analyze_request(
         items=items,
         brief=brief,
         questions=questions,
+        ai_reply_draft=ai_reply_draft,
     )
 
     with _state_lock:
@@ -143,7 +164,12 @@ async def reply_loop(payload: ReplyLoopRequest):
     merged_items, updated_count = merge_reply_into_items(
         payload.items, payload.reply_text, detected_type=payload.detected_type
     )
-    brief, questions = build_brief_and_questions(payload.detected_type, merged_items)
+    brief, questions = build_brief_and_questions(
+        payload.detected_type, merged_items, raw_text=payload.reply_text
+    )
+    ai_reply_draft = generate_client_reply_with_ai(
+        payload.reply_text, payload.detected_type, merged_items, questions
+    )
 
     return ReplyLoopResponse(
         detected_type=payload.detected_type,
@@ -152,6 +178,7 @@ async def reply_loop(payload: ReplyLoopRequest):
         brief=brief,
         questions=questions,
         updated_count=updated_count,
+        ai_reply_draft=ai_reply_draft,
     )
 
 
