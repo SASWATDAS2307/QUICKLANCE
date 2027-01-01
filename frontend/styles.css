@@ -342,31 +342,41 @@ body.analyzer-page .pane {
     min-height: 100dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    padding-bottom: 56px;
+    touch-action: pan-y;
   }
-  body.analyzer-page .topbar,
+  body.analyzer-page .topbar {
+    width: auto;
+    margin: 12px 16px 0;
+  }
   body.analyzer-page .workspace-shell {
     width: auto;
-    margin-left: 12px;
-    margin-right: 12px;
+    margin: 12px 16px 28px;
   }
   body.analyzer-page .split-pane {
     min-height: 0;
-    gap: 14px;
+    gap: 16px;
     flex: none;
   }
+  body.analyzer-page .pane {
+    touch-action: pan-y;
+  }
   body.analyzer-page .original-text {
-    max-height: 36vh;
+    max-height: 32vh;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
   body.analyzer-page .tab-panel {
     overflow-y: visible;
     overscroll-behavior: auto;
+    padding-bottom: 24px;
+    touch-action: pan-y;
   }
 }
 
 @media (max-width: 640px) {
   .topbar {
-    padding: 10px 12px;
+    padding: 10px 14px;
     gap: 10px;
     border-radius: 18px;
   }
@@ -394,7 +404,11 @@ body.analyzer-page .pane {
     flex-wrap: wrap;
   }
   body.analyzer-page .input-bar {
-    padding: 12px;
+    padding: 12px 14px;
+  }
+  body.analyzer-page .input-row textarea {
+    font-size: 16px;
+    max-height: 180px;
   }
   .input-controls {
     flex-direction: row;
@@ -418,18 +432,27 @@ body.analyzer-page .pane {
     font-size: 0.82rem;
   }
   .tab-panel {
-    padding: 12px;
+    padding: 14px 12px 24px;
+  }
+  .item-card {
+    touch-action: pan-y;
   }
   .item-edit-row {
     flex-direction: column;
   }
   .item-edit-row input,
-  .item-edit-row select {
+  .item-edit-row select,
+  .brief-editor,
+  .ai-reply-editor,
+  .reply-loop-box textarea {
     width: 100%;
     font-size: 16px;
   }
   .hero-pill-input {
     padding: 5px 5px 5px 14px;
+  }
+  .hero-pill-input input {
+    font-size: 16px;
   }
 }
 
