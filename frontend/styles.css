@@ -208,6 +208,8 @@ body {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  contain: strict;
+  will-change: transform;
 }
 
 .grid-sheen {
@@ -223,41 +225,46 @@ body {
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.52;
+  opacity: 0.45;
+  will-change: transform;
+  backface-visibility: hidden;
   animation: orbFloat 18s ease-in-out infinite alternate;
 }
 
+body.analyzer-page .orb {
+  animation: none;
+}
+
 .orb-1 {
-  width: 520px;
-  height: 520px;
-  top: -160px;
-  left: -100px;
-  background: radial-gradient(circle, #ff7a00 0%, #ffb703 60%, transparent 100%);
+  width: 680px;
+  height: 680px;
+  top: -220px;
+  left: -160px;
+  background: radial-gradient(circle, rgba(255, 122, 0, 0.75) 0%, rgba(255, 183, 3, 0.38) 40%, transparent 70%);
 }
 
 .orb-2 {
-  width: 580px;
-  height: 580px;
-  top: 12%;
-  right: -180px;
-  background: radial-gradient(circle, #ffe066 0%, #ff9f1c 65%, transparent 100%);
+  width: 740px;
+  height: 740px;
+  top: 8%;
+  right: -240px;
+  background: radial-gradient(circle, rgba(255, 224, 102, 0.8) 0%, rgba(255, 159, 28, 0.38) 42%, transparent 70%);
   animation-delay: -6s;
 }
 
 .orb-3 {
-  width: 500px;
-  height: 500px;
-  bottom: -160px;
-  left: 30%;
-  background: radial-gradient(circle, #ff6b00 0%, #ffd166 60%, transparent 100%);
+  width: 640px;
+  height: 640px;
+  bottom: -220px;
+  left: 28%;
+  background: radial-gradient(circle, rgba(255, 107, 0, 0.65) 0%, rgba(255, 209, 102, 0.32) 40%, transparent 70%);
   opacity: 0.36;
   animation-delay: -11s;
 }
 
 @keyframes orbFloat {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(32px, 24px) scale(1.08); }
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(32px, 24px, 0) scale(1.08); }
 }
 
 .topbar,
@@ -279,8 +286,8 @@ body {
   gap: 14px;
   flex-wrap: wrap;
   background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
   border: 1px solid rgba(255, 159, 28, 0.3);
   border-radius: 999px;
   box-shadow: 0 12px 32px -10px rgba(234, 88, 12, 0.16), var(--glass-highlight);
@@ -468,8 +475,8 @@ body.analyzer-page .pane {
   padding: 58px 28px 52px;
   border-radius: 28px;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 248, 228, 0.68) 100%);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid rgba(255, 159, 28, 0.28);
   box-shadow: var(--shadow-glass), var(--glass-highlight);
   overflow: hidden;
@@ -614,8 +621,8 @@ body.analyzer-page .pane {
   padding: 32px 28px;
   border-radius: 26px;
   background: rgba(255, 255, 255, 0.66);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(155%);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
   border: 1px solid rgba(255, 159, 28, 0.26);
   box-shadow: var(--shadow-glass), var(--glass-highlight);
 }
@@ -804,8 +811,8 @@ body.analyzer-page .pane {
 .input-bar {
   padding: 18px 20px;
   background: var(--glass-bg-strong);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid var(--glass-border);
   border-radius: 22px;
   box-shadow: var(--shadow-glass), var(--glass-highlight);
@@ -1116,7 +1123,7 @@ body.analyzer-page .pane {
   color: var(--muted);
   background: rgba(255, 159, 28, 0.12);
   border: 1px solid transparent;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .loader-step.active {
@@ -1191,15 +1198,14 @@ body.analyzer-page .pane {
 }
 
 .pane {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  background: rgba(255, 255, 255, 0.88);
   border: 1px solid var(--glass-border);
   border-radius: 22px;
   box-shadow: var(--shadow-glass), var(--glass-highlight);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .pane-header {
@@ -1233,6 +1239,7 @@ body.analyzer-page .pane {
   font-size: 0.87rem;
   line-height: 1.65;
   overflow-y: auto;
+  overscroll-behavior: contain;
   flex: 1;
   background: rgba(255, 255, 255, 0.4);
 }
@@ -1265,7 +1272,7 @@ body.analyzer-page .pane {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--muted);
-  transition: all 0.16s ease;
+  transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .tab-btn:hover {
@@ -1284,21 +1291,23 @@ body.analyzer-page .pane {
   padding: 16px 18px;
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  will-change: scroll-position;
 }
 
 .tab-panel.active {
   display: block;
-  animation: fadeSlideIn 0.2s ease-out;
+  animation: fadeSlideIn 0.14s ease-out;
 }
 
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translate3d(0, 4px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -1309,12 +1318,13 @@ body.analyzer-page .pane {
 }
 
 .item-card {
-  background: var(--glass-bg-strong);
+  background: #ffffff;
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   padding: 12px 14px;
-  box-shadow: var(--shadow-card), var(--glass-highlight);
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 4px 12px -4px rgba(234, 88, 12, 0.1);
+  contain: layout style paint;
+  transition: transform 0.12s ease, border-color 0.12s ease;
 }
 
 .item-card.clickable {
@@ -1533,8 +1543,8 @@ body.analyzer-page .pane {
   padding: 26px 28px 18px;
   border-radius: 26px;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 246, 222, 0.72) 100%);
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid rgba(255, 159, 28, 0.28);
   box-shadow: var(--shadow-glass), var(--glass-highlight);
 }
@@ -1691,6 +1701,7 @@ html.reveal-ready [data-reveal="types"]:not(.is-visible) .type-card,
 html.reveal-ready [data-reveal="footer"]:not(.is-visible) .footer-inner,
 html.reveal-ready [data-reveal="footer"]:not(.is-visible) .footer-bottom {
   opacity: 0;
+  will-change: transform, opacity;
 }
 
 [data-reveal] .hero-content > *,
@@ -1700,9 +1711,8 @@ html.reveal-ready [data-reveal="footer"]:not(.is-visible) .footer-bottom {
 [data-reveal="types"] .type-card,
 [data-reveal="footer"] .footer-inner,
 [data-reveal="footer"] .footer-bottom {
-  will-change: transform, opacity;
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Stage 1: Hero — upward float */
@@ -1829,9 +1839,13 @@ html[data-theme="dark"] .topbar,
 html[data-theme="dark"] .hero-stage,
 html[data-theme="dark"] .showcase-section,
 html[data-theme="dark"] .site-footer,
-html[data-theme="dark"] .input-bar,
-html[data-theme="dark"] .pane {
+html[data-theme="dark"] .input-bar {
   background: rgba(18, 18, 18, 0.82);
+  border-color: rgba(163, 163, 163, 0.24);
+}
+
+html[data-theme="dark"] .pane {
+  background: rgba(18, 18, 18, 0.92);
   border-color: rgba(163, 163, 163, 0.24);
 }
 
@@ -2086,15 +2100,15 @@ html.reveal-ready [data-reveal="docs"]:not(.is-visible) .docs-heading,
 html.reveal-ready [data-reveal="docs"]:not(.is-visible) .docs-intro,
 html.reveal-ready [data-reveal="docs"]:not(.is-visible) .docs-block {
   opacity: 0;
+  will-change: transform, opacity;
 }
 
 [data-reveal="docs"] .docs-heading,
 [data-reveal="docs"] .docs-intro,
 [data-reveal="docs"] .docs-block {
   transform: translateY(20px);
-  will-change: transform, opacity;
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-reveal="docs"].is-visible .docs-heading,

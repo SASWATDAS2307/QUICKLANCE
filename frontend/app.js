@@ -245,7 +245,11 @@ function renderItems(items) {
     chip.textContent = entry.text;
     summaryStrip.appendChild(chip);
   });
-  itemsListEl.appendChild(summaryStrip);
+  const frag = document.createDocumentFragment();
+  frag.appendChild(summaryStrip);
+
+  let selectedCardEl = null;
+  let briefRafId = 0;
 
   items.forEach((item, idx) => {
     const card = document.createElement("div");
@@ -292,7 +296,11 @@ function renderItems(items) {
     valInput.value = item.value;
     valInput.addEventListener("input", () => {
       currentData.items[idx].value = valInput.value;
-      rebuildBriefFromItems();
+      if (briefRafId) cancelAnimationFrame(briefRafId);
+      briefRafId = requestAnimationFrame(() => {
+        briefRafId = 0;
+        rebuildBriefFromItems();
+      });
     });
 
     const statusSelect = document.createElement("select");
@@ -328,14 +336,17 @@ function renderItems(items) {
 
     if (hasSpan) {
       card.addEventListener("click", () => {
-        document.querySelectorAll(".item-card").forEach((c) => c.classList.remove("selected"));
+        if (selectedCardEl) selectedCardEl.classList.remove("selected");
+        selectedCardEl = card;
         card.classList.add("selected");
         renderOriginalText(currentData.original_text, item.span);
       });
     }
 
-    itemsListEl.appendChild(card);
+    frag.appendChild(card);
   });
+
+  itemsListEl.appendChild(frag);
 }
 
 function rebuildBriefFromItems() {
@@ -604,14 +615,14 @@ if (applyReplyBtnEl) {
       status.textContent = steps[idx].text;
       idx += 1;
     }
-  }, 260);
+  }, 90);
 
   const finishLoading = () => {
     setTimeout(() => {
       clearInterval(stepTimer);
       bar.style.width = "100%";
       preloader.classList.add("done");
-    }, 900);
+    }, 180);
   };
 
   if (document.readyState === "complete") {
@@ -797,6 +808,7 @@ document.addEventListener("dragstart", (e) => {
   let serverWasDown = false;
 
   setInterval(async () => {
+    if (document.hidden) return;
     try {
       const res = await fetch(`${API_BASE}/api/dev/version`, { cache: "no-store" });
       if (!res.ok) return;
@@ -811,5 +823,5 @@ document.addEventListener("dragstart", (e) => {
       // Backend is restarting during auto-reload
       serverWasDown = true;
     }
-  }, 1500);
+  }, 3000);
 })();
