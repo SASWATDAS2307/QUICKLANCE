@@ -1,10 +1,15 @@
+import hashlib
 import os
+import time
+from collections import defaultdict, deque
 from pathlib import Path
-from typing import Optional
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from threading import Lock
+from typing import Deque, Dict, Optional, Tuple
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from backend.ai_fallback import is_ai_enabled
 from backend.brief_builder import build_brief_and_questions
 from backend.engine import analyze_text, merge_reply_into_items
 from backend.ingest import MAX_TEXT_BYTES, extract_input_text
@@ -25,6 +30,33 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 BACKEND_DIR = BASE_DIR / "backend"
 FRONTEND_DIR = BASE_DIR / "frontend"
 DEFAULT_PORT = int(os.getenv("PORT", "1863"))
+
+# Lightweight in-memory TTL cache & per-IP rate limiter for scalability
+CACHE_TTL_SECONDS = int(os.getenv("QUICKLANCE_CACHE_TTL", "600"))
+CACHE_MAX_ENTRIES = int(os.getenv("QUICKLANCE_CACHE_MAX", "256"))
+RATE_LIMIT_PER_MIN = int(os.getenv("QUICKLANCE_RATE_LIMIT", "120"))
+
+_analyze_cache: Dict[str, Tuple[float, AnalyzeResponse]] = {}
+_rate_buckets: Dict[str, Deque[float]] = defaultdict(deque)
+_state_lock = Lock()
+
+
+def _enforce_rate_limit(client_ip: str) -> None:
+    if RATE_LIMIT_PER_MIN <= 0:
+        return
+    now = time.monotonic()
+    with _state_lock:
+        bucket = _rate_buckets[client_ip]
+        while bucket and now - bucket[0] > 60.0:
+            bucket.popleft()
+        if len(bucket) >= RATE_LIMIT_PER_MIN:
+            raise HTTPException(status_code=429, detail="Rate limit exceeded. Please wait a minute.")
+        bucket.append(now)
+
+
+def _cache_key(raw_text: str, manual_type: Optional[str]) -> str:
+    payload = f"{raw_text}|{manual_type or ''}|{int(is_ai_enabled())}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def _get_watch_signature() -> str:
@@ -47,7 +79,13 @@ def _get_watch_signature() -> str:
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok"}
+    with _state_lock:
+        cache_size = len(_analyze_cache)
+    return {
+        "status": "ok",
+        "ai_enabled": is_ai_enabled(),
+        "cache_entries": cache_size,
+    }
 
 
 @app.get("/api/dev/version")
@@ -57,15 +95,27 @@ def dev_version():
 
 @app.post("/api/analyze", response_model=AnalyzeResponse)
 async def analyze_request(
+    request: Request,
     text: Optional[str] = Form(default=None),
     file: Optional[UploadFile] = File(default=None),
     manual_type: Optional[str] = Form(default=None),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    _enforce_rate_limit(client_ip)
+
     raw_text = await extract_input_text(text=text, file=file)
+    key = _cache_key(raw_text, manual_type)
+    now = time.monotonic()
+
+    with _state_lock:
+        cached = _analyze_cache.get(key)
+        if cached and now - cached[0] < CACHE_TTL_SECONDS:
+            return cached[1]
+
     detected_type, needs_manual, items = analyze_text(raw_text, manual_type=manual_type)
     brief, questions = build_brief_and_questions(detected_type, items)
 
-    return AnalyzeResponse(
+    response = AnalyzeResponse(
         original_text=raw_text,
         detected_type=detected_type,
         needs_manual_type=needs_manual,
@@ -73,6 +123,14 @@ async def analyze_request(
         brief=brief,
         questions=questions,
     )
+
+    with _state_lock:
+        if len(_analyze_cache) >= CACHE_MAX_ENTRIES:
+            oldest_key = min(_analyze_cache, key=lambda k: _analyze_cache[k][0])
+            _analyze_cache.pop(oldest_key, None)
+        _analyze_cache[key] = (now, response)
+
+    return response
 
 
 @app.post("/api/reply-loop", response_model=ReplyLoopResponse)

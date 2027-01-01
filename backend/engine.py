@@ -1,6 +1,7 @@
 import re
 from typing import Dict, List, Optional, Tuple
 
+from backend.ai_fallback import extract_unresolved_with_ai, is_ai_enabled
 from backend.rules_data import CORE_RULES, NEGATION_TOKENS, PROJECT_TYPES, VAGUE_WORDS
 from backend.schemas import ExtractedItem
 
@@ -206,6 +207,35 @@ def analyze_text(raw_text: str, manual_type: Optional[str] = None) -> Tuple[str,
         type_rules: List[Dict[str, object]] = type_info["rules"]  # type: ignore[assignment]
         for rule in type_rules:
             items.append(_evaluate_rule(rule, raw_text, default_category="Technical Requirement"))
+
+    # Optional Hybrid AI Fallback: only inspects Unclear/Missing items, still enforced by Quote Check Gate
+    if is_ai_enabled():
+        unresolved = [it for it in items if it.status in ("Unclear", "Missing")]
+        ai_candidates = extract_unresolved_with_ai(raw_text, unresolved)
+        if ai_candidates:
+            updated_items: List[ExtractedItem] = []
+            for item in items:
+                cand = ai_candidates.get(item.id)
+                if cand and item.status in ("Unclear", "Missing"):
+                    idx = raw_text.find(cand["quote"])
+                    if idx != -1:
+                        promoted = ExtractedItem(
+                            id=item.id,
+                            label=item.label,
+                            category=item.category,
+                            status=cand["status"],
+                            value=cand["value"],
+                            quote=cand["quote"],
+                            span=(idx, idx + len(cand["quote"])),
+                            tailored_question=item.tailored_question,
+                            tailored_reason=item.tailored_reason,
+                        )
+                        gated = apply_quote_check_gate(promoted, raw_text)
+                        if gated.status in ("Confirmed", "Confirmed (Excluded)"):
+                            updated_items.append(gated)
+                            continue
+                updated_items.append(item)
+            items = updated_items
 
     return detected_type, needs_manual, items
 
