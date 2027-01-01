@@ -339,7 +339,97 @@ body.analyzer-page .pane {
 @media (max-width: 900px) {
   body.analyzer-page {
     height: auto;
-    overflow: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.analyzer-page .topbar,
+  body.analyzer-page .workspace-shell {
+    width: auto;
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+  body.analyzer-page .split-pane {
+    min-height: 0;
+    gap: 14px;
+    flex: none;
+  }
+  body.analyzer-page .original-text {
+    max-height: 36vh;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.analyzer-page .tab-panel {
+    overflow-y: visible;
+    overscroll-behavior: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+  .nav-links {
+    width: 100%;
+    order: 3;
+    justify-content: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-links a {
+    flex-shrink: 0;
+  }
+  .nav-right {
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .type-badge-wrap {
+    flex-wrap: wrap;
+  }
+  body.analyzer-page .input-bar {
+    padding: 12px;
+  }
+  .input-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 8px 10px;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+  }
+  .tab-panel {
+    padding: 12px;
+  }
+  .item-edit-row {
+    flex-direction: column;
+  }
+  .item-edit-row input,
+  .item-edit-row select {
+    width: 100%;
+    font-size: 16px;
+  }
+  .hero-pill-input {
+    padding: 5px 5px 5px 14px;
   }
 }
 
